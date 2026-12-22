@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08111d" />
+  <meta name="description" content="NASM learning portal — choose a section and continue your training." />
+  <title>NASM Learning Hub</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08111d;
+      --panel: rgba(17, 30, 47, .78);
+      --panel-strong: #111f30;
+      --text: #f4f7fb;
+      --muted: #9baabc;
+      --lime: #c4f35b;
+      --lime-strong: #d4ff70;
+      --line: rgba(190, 211, 235, .13);
+      --shadow: 0 24px 70px rgba(0, 0, 0, .28);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 78% 8%, rgba(36, 91, 111, .28), transparent 36%),
+        radial-gradient(ellipse at 8% 48%, rgba(28, 59, 82, .25), transparent 42%),
+        linear-gradient(135deg, #07101b 0%, #0b1928 52%, #08111d 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .13;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E");
+      z-index: 5;
+    }
+
+    a { color: inherit; }
+    .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+
+    .topbar {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(202, 222, 244, .09);
+      position: relative;
+      z-index: 2;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-mark {
+      width: 39px; height: 39px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--lime); color: #101a21;
+      font-size: 19px; font-weight: 950; letter-spacing: -1.5px;
+      box-shadow: 0 5px 24px rgba(196, 243, 91, .18);
+    }
+    .brand-copy { display: grid; gap: 2px; }
+    .brand-name { font-size: 14px; font-weight: 850; letter-spacing: .15em; }
+    .brand-caption { color: #8495a9; font-size: 9px; font-weight: 750; letter-spacing: .2em; text-transform: uppercase; }
+    .top-label {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: #aab8c8; font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase;
+    }
+    .top-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 14px rgba(196, 243, 91, .8); }
+
+    .hero {
+      min-height: 390px;
+      position: relative;
+      overflow: clip;
+      display: flex;
+      align-items: center;
+      padding: 70px 0 58px;
+      isolation: isolate;
+    }
+    .hero-art {
+      position: absolute;
+      z-index: -1;
+      width: min(650px, 66vw);
+      height: 470px;
+      right: -85px;
+      top: -15px;
+      opacity: .82;
+      pointer-events: none;
+      mask-image: linear-gradient(to right, transparent 0%, #000 24%, #000 82%, transparent 100%);
+    }
+    .hero-art svg { width: 100%; height: 100%; overflow: visible; }
+    .hero-content { max-width: 650px; position: relative; z-index: 1; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-bottom: 20px; color: var(--lime);
+      font-size: 10px; font-weight: 850; letter-spacing: .2em; text-transform: uppercase;
+    }
+    .eyebrow-line { width: 28px; height: 1px; background: var(--lime); }
+    h1 {
+      max-width: 700px; margin: 0;
+      font-size: clamp(42px, 6.5vw, 76px);
+      line-height: .99; letter-spacing: -.065em; font-weight: 850;
+    }
+    h1 span { color: var(--lime); }
+    .hero-description {
+      max-width: 475px; margin: 22px 0 0;
+      color: #a9b7c7; font-size: 15px; line-height: 1.75;
+    }
+    .hero-meta { display: flex; align-items: center; gap: 20px; margin-top: 30px; }
+    .hero-link {
+      display: inline-flex; align-items: center; gap: 12px;
+      text-decoration: none; color: #101a21; background: var(--lime);
+      padding: 13px 17px; border-radius: 9px;
+      font-size: 11px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase;
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+      box-shadow: 0 8px 28px rgba(196, 243, 91, .12);
+    }
+    .hero-link:hover { transform: translateY(-2px); background: var(--lime-strong); box-shadow: 0 12px 34px rgba(196, 243, 91, .22); }
+    .hero-link svg { width: 15px; height: 15px; }
+    .hero-note { color: #718398; font-size: 11px; letter-spacing: .02em; }
+
+    .course-section { padding: 12px 0 82px; position: relative; z-index: 1; }
+    .section-heading {
+      display: flex; align-items: end; justify-content: space-between; gap: 20px;
+      margin-bottom: 22px;
+    }
+    .section-kicker { color: #8193a8; font-size: 10px; font-weight: 850; letter-spacing: .19em; text-transform: uppercase; margin-bottom: 8px; }
+    h2 { margin: 0; font-size: clamp(23px, 3vw, 30px); letter-spacing: -.045em; font-weight: 800; }
+    .section-count { color: #8495a9; font-size: 11px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+    .module {
+      min-height: 148px;
+      position: relative;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 20px 20px 18px;
+      overflow: hidden;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(22, 39, 59, .86), rgba(13, 26, 42, .82));
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .08);
+      transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+    }
+    .module::after {
+      content: ""; position: absolute; width: 130px; height: 130px; right: -58px; bottom: -75px;
+      border: 1px solid rgba(196, 243, 91, .12); border-radius: 50%;
+      box-shadow: 0 0 0 14px rgba(196, 243, 91, .025), 0 0 0 29px rgba(196, 243, 91, .018);
+      transition: transform .3s ease;
+    }
+    .module:hover {
+      transform: translateY(-4px);
+      border-color: rgba(196, 243, 91, .48);
+      background: linear-gradient(145deg, rgba(28, 49, 70, .96), rgba(15, 31, 48, .95));
+      box-shadow: 0 18px 38px rgba(0, 0, 0, .2);
+    }
+    .module:hover::after { transform: scale(1.16); }
+    .module-top, .module-bottom { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .module-number { color: var(--lime); font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+    .module-icon {
+      display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px;
+      color: #d9e5ef; background: rgba(221, 235, 247, .065); border: 1px solid rgba(221, 235, 247, .08);
+    }
+    .module-icon svg { width: 16px; height: 16px; }
+    .module-title { margin: 16px 0 0; font-size: 17px; font-weight: 780; letter-spacing: -.025em; }
+    .module-path { color: #7f91a6; font-size: 10px; margin-top: 5px; letter-spacing: .025em; }
+    .module-arrow { color: #8da0b4; font-size: 19px; line-height: 1; transition: color .2s ease, transform .2s ease; }
+    .module:hover .module-arrow { color: var(--lime); transform: translateX(3px); }
+
+    .module.all-in-one {
+      grid-column: 1 / -1;
+      min-height: 112px;
+      flex-direction: row; align-items: center;
+      padding: 20px 24px;
+      border-color: rgba(196, 243, 91, .28);
+      background: linear-gradient(105deg, rgba(43, 62, 49, .68), rgba(17, 34, 45, .92) 62%);
+    }
+    .module.all-in-one::after { width: 180px; height: 180px; right: 48px; bottom: -120px; border-color: rgba(196, 243, 91, .19); }
+    .all-in-one .module-main { display: flex; align-items: center; gap: 19px; position: relative; z-index: 1; }
+    .all-in-one .module-icon { width: 46px; height: 46px; flex: 0 0 auto; color: #172116; background: var(--lime); border: 0; }
+    .all-in-one .module-icon svg { width: 21px; height: 21px; }
+    .all-in-one .module-copy { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 13px; row-gap: 4px; }
+    .all-in-one .module-title { margin: 0; font-size: 19px; }
+    .all-in-one .module-path { margin: 0; color: #a2b18d; }
+    .all-in-one .module-number { display: block; margin-bottom: 6px; }
+    .all-in-one .module-arrow { position: relative; z-index: 1; color: var(--lime); font-size: 23px; margin-left: auto; }
+    .module.all-in-one:hover { border-color: rgba(196, 243, 91, .65); background: linear-gradient(105deg, rgba(54, 78, 54, .8), rgba(18, 39, 48, .96) 62%); }
+
+    .footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 18px;
+      padding: 20px 0 27px; border-top: 1px solid rgba(202, 222, 244, .09);
+      color: #6f8297; font-size: 10px; letter-spacing: .06em;
+    }
+    .footer strong { color: #a9b7c7; font-weight: 750; }
+    .footer-right { text-transform: uppercase; font-weight: 750; letter-spacing: .15em; }
+
+    @media (max-width: 800px) {
+      .hero { min-height: 370px; padding: 62px 0 50px; }
+      .hero-art { right: -180px; width: 720px; opacity: .48; }
+      .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 34px, 1160px); }
+      .topbar { height: 72px; }
+      .top-label { font-size: 9px; letter-spacing: .1em; }
+      .brand-mark { width: 35px; height: 35px; }
+      .hero { min-height: 385px; padding: 54px 0 48px; }
+      .hero-art { width: 630px; right: -290px; top: 10px; opacity: .34; }
+      .hero-description { font-size: 14px; }
+      .hero-meta { align-items: flex-start; flex-direction: column; gap: 13px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .module-grid { grid-template-columns: 1fr; gap: 10px; }
+      .module { min-height: 132px; }
+      .module.all-in-one { min-height: 112px; padding: 18px; }
+      .all-in-one .module-main { gap: 13px; }
+      .all-in-one .module-copy { display: block; }
+      .all-in-one .module-path { margin-top: 5px; }
+      .footer { align-items: flex-start; flex-direction: column; gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+
+
+    /* Responsive refinements: phones, tablets, touch and short viewports */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { min-width: 320px; }
+    .shell { width: min(calc(100% - 48px), 1160px); }
+    a { -webkit-tap-highlight-color: transparent; }
+    .module:focus-visible, .hero-link:focus-visible, .brand:focus-visible {
+      outline: 3px solid var(--lime);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .shell { width: min(calc(100% - 40px), 1160px); }
+      .hero { min-height: 350px; padding: 54px 0 44px; overflow: clip; }
+      .hero-art { width: min(620px, 78vw); height: 420px; right: -120px; opacity: .48; }
+      .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .shell { width: calc(100% - 36px); }
+      .topbar {
+        height: 66px;
+        gap: 12px;
+        padding-top: env(safe-area-inset-top);
+      }
+      .brand { min-width: 0; gap: 10px; }
+      .brand-mark { width: 35px; height: 35px; flex: 0 0 35px; border-radius: 10px; }
+      .brand-name { font-size: 13px; }
+      .brand-caption { font-size: 8px; letter-spacing: .16em; }
+      .top-label { font-size: 8px; letter-spacing: .08em; gap: 7px; white-space: nowrap; }
+      .top-label::before { width: 6px; height: 6px; flex: 0 0 6px; }
+
+      .hero {
+        min-height: 0;
+        padding: clamp(38px, 9vw, 54px) 0 38px;
+        align-items: flex-start;
+        overflow: clip;
+      }
+      .hero-art {
+        width: 500px;
+        height: 360px;
+        top: 0;
+        right: -285px;
+        opacity: .24;
+      }
+      .hero-art svg { width: 100%; height: 100%; }
+      .hero-content { width: 100%; max-width: 100%; }
+      .eyebrow { margin-bottom: 16px; font-size: 9px; letter-spacing: .16em; }
+      .eyebrow-line { width: 22px; }
+      h1 {
+        max-width: 100%;
+        font-size: clamp(32px, 8.8vw, 48px);
+        line-height: 1.04;
+        letter-spacing: -.06em;
+        overflow-wrap: normal;
+      }
+      .hero-description { max-width: 42ch; margin-top: 16px; font-size: 14px; line-height: 1.65; }
+      .hero-meta { margin-top: 22px; align-items: flex-start; flex-direction: column; gap: 12px; }
+      .hero-link { min-height: 48px; padding: 0 17px; border-radius: 10px; font-size: 10px; }
+      .hero-note { font-size: 10px; line-height: 1.5; }
+
+      .course-section { padding: 8px 0 48px; }
+      .section-heading { margin-bottom: 16px; gap: 7px; align-items: flex-start; flex-direction: column; }
+      .section-kicker { margin-bottom: 6px; font-size: 9px; }
+      h2 { font-size: clamp(22px, 6vw, 28px); line-height: 1.15; }
+      .section-count { font-size: 9px; letter-spacing: .09em; }
+      .module-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .module {
+        min-width: 0;
+        min-height: 122px;
+        padding: 16px 17px 15px;
+        border-radius: 12px;
+      }
+      .module-title { margin-top: 12px; font-size: 16px; }
+      .module-path { font-size: 9px; overflow-wrap: anywhere; }
+      .module-top, .module-bottom { gap: 10px; }
+      .module-icon { width: 32px; height: 32px; flex: 0 0 32px; }
+      .module-arrow { font-size: 20px; }
+      .module.all-in-one {
+        min-height: 106px;
+        padding: 16px 17px;
+        gap: 12px;
+      }
+      .all-in-one .module-main { min-width: 0; gap: 12px; }
+      .all-in-one .module-main > div { min-width: 0; }
+      .all-in-one .module-icon { width: 42px; height: 42px; flex-basis: 42px; }
+      .all-in-one .module-copy { display: block; min-width: 0; }
+      .all-in-one .module-title { font-size: 16px; line-height: 1.25; }
+      .all-in-one .module-path { display: block; margin-top: 5px; line-height: 1.4; }
+      .all-in-one .module-number { margin-bottom: 5px; font-size: 9px; }
+      .all-in-one .module-arrow { flex: 0 0 auto; margin-left: auto; }
+
+      .footer {
+        padding: 18px 0 calc(22px + env(safe-area-inset-bottom));
+        gap: 7px;
+        font-size: 9px;
+        line-height: 1.5;
+      }
+      .footer-right { font-size: 8px; letter-spacing: .12em; }
+    }
+
+    @media (max-width: 380px) {
+      .shell { width: calc(100% - 30px); }
+      .topbar { gap: 8px; }
+      .brand { gap: 8px; }
+      .brand-caption { font-size: 7px; letter-spacing: .13em; }
+      .top-label { font-size: 7px; letter-spacing: .055em; }
+      h1 { font-size: clamp(30px, 8.6vw, 36px); }
+      .hero-description { font-size: 13px; }
+      .module { padding-left: 15px; padding-right: 15px; }
+      .module.all-in-one { padding-left: 14px; padding-right: 14px; }
+      .all-in-one .module-main { gap: 10px; }
+      .all-in-one .module-icon { width: 38px; height: 38px; flex-basis: 38px; }
+    }
+
+    @media (max-width: 340px) {
+      .top-label { font-size: 0; gap: 0; }
+      .top-label::before { width: 7px; height: 7px; }
+      .brand-caption { letter-spacing: .1em; }
+      .section-count { white-space: normal; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .module:hover, .hero-link:hover { transform: none; }
+      .module:active { border-color: rgba(196, 243, 91, .55); }
+      .hero-link:active { background: var(--lime-strong); }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .hero { min-height: 0; padding-top: 28px; padding-bottom: 26px; }
+      .hero-art { opacity: .18; }
+      .hero-meta { margin-top: 16px; }
+      .course-section { padding-bottom: 32px; }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="#top" aria-label="NASM Learning Hub home">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-copy">
+        <span class="brand-name">NASM</span>
+        <span class="brand-caption">Learning hub</span>
+      </span>
+    </a>
+    <div class="top-label">Training portal</div>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 700 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="runnerStroke" x1="230" y1="70" x2="520" y2="460" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#D7FF83" />
+              <stop offset="1" stop-color="#75B8C5" />
+            </linearGradient>
+            <radialGradient id="runnerGlow" cx="0" cy="0" r="1" gradientTransform="matrix(0 250 -250 0 430 240)" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#B8E96B" stop-opacity=".18" />
+              <stop offset="1" stop-color="#B8E96B" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="425" cy="250" r="245" fill="url(#runnerGlow)" />
+          <g stroke="#8DA6B6" stroke-opacity=".22" stroke-width="1.4">
+            <path d="M80 480C170 350 300 287 700 300" />
+            <path d="M45 500C160 330 325 250 720 255" />
+            <path d="M10 520C150 310 350 215 740 210" />
+            <path d="M-20 540C135 290 370 180 760 165" />
+          </g>
+          <g stroke="url(#runnerStroke)" stroke-width="31" stroke-linecap="round" stroke-linejoin="round" opacity=".68">
+            <path d="M370 178L420 250L491 292" />
+            <path d="M408 245L345 312L285 390" />
+            <path d="M420 250L495 350L570 405" />
+            <path d="M385 198L313 220L247 192" />
+            <path d="M393 198L465 164L526 112" />
+          </g>
+          <circle cx="367" cy="134" r="35" fill="#D7FF83" fill-opacity=".72" />
+          <path d="M338 178C355 165 392 165 410 185L432 253L385 278L348 235L338 178Z" fill="#A6D8BE" fill-opacity=".54" />
+          <path d="M246 191L213 180M526 112L551 91M570 405L600 423" stroke="#D7FF83" stroke-width="8" stroke-linecap="round" opacity=".75" />
+          <g fill="#D7FF83" opacity=".65">
+            <circle cx="177" cy="125" r="3"/><circle cx="580" cy="192" r="4"/><circle cx="625" cy="280" r="2.5"/><circle cx="230" cy="330" r="2.5"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero-content">
+        <div class="eyebrow"><span class="eyebrow-line"></span> Learn with purpose</div>
+        <h1 id="hero-title">Build knowledge.<br /><span>Elevate performance.</span></h1>
+        <p class="hero-description">Your NASM course material, organized in one place. Choose a section below and pick up where your training begins.</p>
+        <div class="hero-meta">
+          <a class="hero-link" href="#modules">
+            Explore modules
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10H16M10 4L16 10L10 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <span class="hero-note">7 learning destinations · 6 sections + all-in-one</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules" class="course-section" aria-labelledby="modules-title">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">Course library</div>
+          <h2 id="modules-title">Choose your destination</h2>
+        </div>
+        <div class="section-count">01 — 07 <span aria-hidden="true">/</span> MODULES</div>
+      </div>
+
+      <nav class="module-grid" aria-label="NASM course sections">
+        <a class="module" href="NASM_Section_1/index.html">
+          <div class="module-top"><span class="module-number">SECTION 01</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="currentColor" stroke-width="1.6"/><path d="M8 12L10.5 14.5L16.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div><h3 class="module-title">Section 1</h3><div class="module-path">NASM_Section_1</div></div>
+          <div class="module-bottom"><span class="module-path">Open learning module</span><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+
+        <a class="module" href="NASM_Section_2/index.html">
+          <div class="module-top"><span class="module-number">SECTION 02</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18L9 13L12 16L20 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7H20V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div><h3 class="module-title">Section 2</h3><div class="module-path">NASM_Section_2</div></div>
+          <div class="module-bottom"><span class="module-path">Open learning module</span><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+
+        <a class="module" href="NASM_Section_3/index.html">
+          <div class="module-top"><span class="module-number">SECTION 03</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L14.4 8.4L19.8 9.2L15.9 13L16.8 18.4L12 15.8L7.2 18.4L8.1 13L4.2 9.2L9.6 8.4L12 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span></div>
+          <div><h3 class="module-title">Section 3</h3><div class="module-path">NASM_Section_3</div></div>
+          <div class="module-bottom"><span class="module-path">Open learning module</span><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+
+        <a class="module" href="NASM_Section_4/index.html">
+          <div class="module-top"><span class="module-number">SECTION 04</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5M5 19H19M8 15L11 11L14 13L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="7" r="1.5" fill="currentColor"/></svg></span></div>
+          <div><h3 class="module-title">Section 4</h3><div class="module-path">NASM_Section_4</div></div>
+          <div class="module-bottom"><span class="module-path">Open learning module</span><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+
+        <a class="module" href="NASM_Section_5/index.html">
+          <div class="module-top"><span class="module-number">SECTION 05</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3V21M3 12H21M5.6 5.6L18.4 18.4M18.4 5.6L5.6 18.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.5"/></svg></span></div>
+          <div><h3 class="module-title">Section 5</h3><div class="module-path">NASM_Section_5</div></div>
+          <div class="module-bottom"><span class="module-path">Open learning module</span><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+
+        <a class="module" href="NASM_Section_6/index.html">
+          <div class="module-top"><span class="module-number">SECTION 06</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16.5L8.2 12.3L11.2 15.3L19.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 7H19.5V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div><h3 class="module-title">Section 6</h3><div class="module-path">NASM_Section_6</div></div>
+          <div class="module-bottom"><span class="module-path">Open learning module</span><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+
+        <a class="module all-in-one" href="NASM_AIO/index.html">
+          <div class="module-main">
+            <span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5L12 3L20 7.5V16.5L12 21L4 16.5V7.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 7.8L12 12L19.5 7.8M12 12V20.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+            <div>
+              <span class="module-number">COMPLETE LIBRARY</span>
+              <div class="module-copy"><h3 class="module-title">NASM All-in-One</h3><span class="module-path">NASM_AIO · Full course in one place</span></div>
+            </div>
+          </div>
+          <span class="module-arrow" aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <div><strong>NASM Learning Hub</strong> <span aria-hidden="true">·</span> Your training, one step at a time.</div>
+    <div class="footer-right">Learn · Practice · Progress</div>
+  </footer>
+</body>
+</html>
